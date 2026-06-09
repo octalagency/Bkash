@@ -3,140 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pay with bKash</title>
+  <title>Merchant Payment — Checkout</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: #f4f6fb;
-      margin: 0;
-      color: #1a1f36;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      background: white;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 12px 40px rgba(0,0,0,.08);
-    }
-    .logo {
-      background: #e2136e;
-      color: white;
-      display: inline-block;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-    h1 { font-size: 22px; margin: 0 0 8px; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: white; width: 100%; max-width: 480px; border-radius: 16px; padding: 28px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+    .logo { background: #e2136e; color: white; display: inline-block; padding: 8px 14px; border-radius: 8px; font-weight: 700; }
     .amount { font-size: 32px; font-weight: 700; color: #e2136e; margin: 16px 0; }
-    .meta { color: #5c6b8a; font-size: 14px; margin-bottom: 8px; }
-    .status {
-      padding: 12px;
-      border-radius: 10px;
-      margin: 16px 0;
-      font-weight: 600;
-      text-align: center;
-    }
-    .status.pending { background: #fff6e5; color: #9a6700; }
+    .merchant-num { background: #f8f9fc; border: 2px dashed #e2136e; padding: 16px; border-radius: 10px; text-align: center; font-size: 24px; font-weight: 700; margin: 16px 0; }
+    .steps { background: #f8f9fc; padding: 16px; border-radius: 10px; font-size: 14px; line-height: 1.8; }
+    .warn { background: #fff6e5; color: #9a6700; padding: 10px; border-radius: 8px; margin: 12px 0; font-weight: 600; }
+    .status { padding: 12px; border-radius: 10px; margin: 16px 0; font-weight: 600; text-align: center; }
+    .status.wait { background: #fff6e5; color: #9a6700; }
     .status.paid { background: #e8f8ef; color: #0f6b3f; }
-    .status.failed { background: #fde8ee; color: #a10f3f; }
-    button {
-      width: 100%;
-      background: #e2136e;
-      color: white;
-      border: 0;
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; cursor: not-allowed; }
+    .status.fail { background: #fde8ee; color: #a10f3f; }
+    button { width: 100%; background: #e2136e; color: white; border: 0; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
     .demo { margin-top: 20px; padding-top: 20px; border-top: 1px solid #edf0f7; }
     label { display: block; font-size: 13px; margin: 8px 0 4px; font-weight: 600; }
     input { width: 100%; padding: 10px; border: 1px solid #d8dee9; border-radius: 8px; }
-    .hint { font-size: 12px; color: #5c6b8a; margin-top: 8px; }
-    a { color: #e2136e; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">bKash</div>
-    <h1 id="merchantName">Payment Checkout</h1>
-    <div class="meta" id="invoice">Invoice: —</div>
+    <h1 id="merchantName">Checkout</h1>
+    <div id="invoice">Invoice: —</div>
     <div class="amount" id="amount">৳ —</div>
-    <div id="statusBox" class="status pending">লোড হচ্ছে...</div>
-    <button id="payBtn" onclick="payNow()" disabled>Pay with bKash</button>
-    <p class="hint">অফিসিয়াল bKash Checkout popup-এ redirect হবে। PIN দিয়ে confirm করুন।</p>
+
+    <div class="merchant-num" id="merchantNumber">—</div>
+    <div class="steps" id="steps">লোড হচ্ছে...</div>
+    <div class="warn">⚠️ Send Money নয় — শুধু Payment (Merchant Payment) মেনু ব্যবহার করুন</div>
+
+    <div id="statusBox" class="status wait">⏳ পেমেন্টের জন্য অপেক্ষা... (auto-verify ~৩০ সেকেন্ড)</div>
 
     <div class="demo" id="demoSection" style="display:none">
-      <h3>Demo: নতুন Order তৈরি</h3>
+      <h3>Demo: Order তৈরি</h3>
       <label>Merchant API Key</label>
-      <input id="merchantKey" placeholder="x-merchant-key" />
+      <input id="merchantKey" />
       <label>Amount (BDT)</label>
       <input id="demoAmount" type="number" value="10" min="1" />
-      <label>Customer Phone (optional)</label>
+      <label>আপনার bKash নম্বর (যে নম্বর থেকে pay করবেন)</label>
       <input id="demoPhone" placeholder="017XXXXXXXX" />
-      <button type="button" style="margin-top:12px" onclick="createDemoOrder()">Create Order & Pay</button>
+      <button type="button" style="margin-top:12px" onclick="createDemoOrder()">Create Order</button>
     </div>
-
-    <p style="margin-top:16px;text-align:center"><a href="/">← Home</a></p>
+    <p style="text-align:center;margin-top:16px"><a href="/">← Home</a></p>
   </div>
 
   <script>
     const params = new URLSearchParams(location.search);
     let orderId = params.get('orderId');
-    const paid = params.get('paid');
-    const failed = params.get('failed');
-    const demo = params.get('demo');
-
-    if (demo) {
+    if (params.get('demo')) {
       document.getElementById('demoSection').style.display = 'block';
       document.getElementById('merchantKey').value = localStorage.getItem('merchantKey') || '';
     }
 
     async function loadOrder() {
       if (!orderId) {
-        setStatus('pending', 'Order ID দিন অথবা Demo থেকে order তৈরি করুন');
+        setStatus('wait', 'Order ID দিন অথবা Demo থেকে order তৈরি করুন');
         return;
       }
-
-      if (paid) {
-        setStatus('paid', 'পেমেন্ট সফল! ধন্যবাদ।');
-        document.getElementById('payBtn').disabled = true;
-      } else if (failed) {
-        setStatus('failed', 'পেমেন্ট ব্যর্থ বা বাতিল। আবার চেষ্টা করুন।');
-      }
-
       try {
-        const res = await fetch(`/api/orders/${orderId}/status`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || 'Order load failed');
+        const [statusRes, payRes] = await Promise.all([
+          fetch(`/api/orders/${orderId}/status`),
+          fetch(`/api/orders/${orderId}/pay-info`),
+        ]);
+        const status = await statusRes.json();
+        const pay = await payRes.json();
+        if (!statusRes.ok) throw new Error(status.message);
 
-        document.getElementById('merchantName').textContent = data.merchant?.name || 'Payment';
-        document.getElementById('invoice').textContent = `Invoice: ${data.invoiceNumber}`;
-        document.getElementById('amount').textContent = `৳ ${data.amount}`;
+        document.getElementById('merchantName').textContent = status.merchant?.name || 'Checkout';
+        document.getElementById('invoice').textContent = `Invoice: ${status.invoiceNumber}`;
+        document.getElementById('amount').textContent = `৳ ${status.amount}`;
+        document.getElementById('merchantNumber').textContent = pay.merchantNumber || status.merchant?.merchantNumber;
+        document.getElementById('steps').innerHTML = (pay.instructions || []).map(s => `• ${s}`).join('<br>');
 
-        if (data.status === 'PAID') {
-          setStatus('paid', `পেমেন্ট সম্পন্ন। TrxID: ${data.bkashTrxId || '—'}`);
-          document.getElementById('payBtn').disabled = true;
-        } else if (data.status === 'FAILED') {
-          setStatus('failed', 'পেমেন্ট ব্যর্থ। আবার চেষ্টা করুন।');
-          document.getElementById('payBtn').disabled = false;
+        if (status.status === 'PAID') {
+          setStatus('paid', `✅ পেমেন্ট সম্পন্ন! TrxID: ${status.matchedTrxId || '—'}`);
+          if (status.returnUrl) {
+            setTimeout(() => { location.href = status.returnUrl; }, 1200);
+          }
+        } else if (status.status === 'EXPIRED') {
+          setStatus('fail', '⏰ Order expire হয়েছে — নতুন order করুন');
         } else {
-          setStatus('pending', 'পেমেন্টের জন্য প্রস্তুত');
-          document.getElementById('payBtn').disabled = false;
+          setStatus('wait', `⏳ পেমেন্টের জন্য অপেক্ষা... (${status.customerPhone} থেকে pay করুন)`);
         }
-      } catch (e) {
-        setStatus('failed', e.message);
-      }
+      } catch (e) { setStatus('fail', e.message); }
     }
 
     function setStatus(type, text) {
@@ -145,47 +96,28 @@
       box.textContent = text;
     }
 
-    async function payNow() {
-      if (!orderId) return;
-      const btn = document.getElementById('payBtn');
-      btn.disabled = true;
-      setStatus('pending', 'bKash-এ redirect হচ্ছে...');
-      try {
-        const res = await fetch(`/api/orders/${orderId}/pay`, { method: 'POST' });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message?.join?.(' ') || data.message || 'Pay failed');
-        window.location.href = data.bkashURL;
-      } catch (e) {
-        setStatus('failed', e.message);
-        btn.disabled = false;
-      }
-    }
-
     async function createDemoOrder() {
       const key = document.getElementById('merchantKey').value.trim();
-      if (!key) return alert('Merchant API key দিন');
+      const phone = document.getElementById('demoPhone').value.trim();
+      if (!key || !phone) return alert('API key ও bKash নম্বর দিন');
       localStorage.setItem('merchantKey', key);
-
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-merchant-key': key },
         body: JSON.stringify({
           amount: Number(document.getElementById('demoAmount').value),
-          customerPhone: document.getElementById('demoPhone').value.trim() || undefined,
+          customerPhone: phone,
         }),
       });
       const data = await res.json();
-      if (!res.ok) return alert(data.message?.join?.(' ') || data.message || 'Order failed');
-
+      if (!res.ok) return alert(data.message?.join?.(', ') || data.message);
       orderId = data.orderId;
       history.replaceState({}, '', `?orderId=${orderId}`);
-      await loadOrder();
+      loadOrder();
     }
 
     loadOrder();
-    if (orderId && !paid && !failed) {
-      setInterval(loadOrder, 5000);
-    }
+    if (orderId) setInterval(loadOrder, 5000);
   </script>
 </body>
 </html>

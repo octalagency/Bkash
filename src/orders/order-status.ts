@@ -1,8 +1,7 @@
 export const OrderStatus = {
-  PENDING: 'PENDING',
-  INITIATED: 'INITIATED',
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT',
   PAID: 'PAID',
-  FAILED: 'FAILED',
+  EXPIRED: 'EXPIRED',
   CANCELLED: 'CANCELLED',
 } as const;
 

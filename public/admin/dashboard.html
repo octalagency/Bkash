@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin — Control Panel</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f6fb; color: #1a1f36; display: flex; min-height: 100vh; }
+    .sidebar { width: 240px; background: #1a1f36; color: white; padding: 20px 0; flex-shrink: 0; }
+    .sidebar h2 { padding: 0 20px; color: #e2136e; font-size: 18px; margin-bottom: 24px; }
+    .menu a { display: block; padding: 12px 20px; color: #c8d0e0; text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer; }
+    .menu a:hover, .menu a.active { background: #2a3148; color: white; border-left: 3px solid #e2136e; }
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .topbar { background: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .content { padding: 24px; flex: 1; }
+    .panel { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+    .stat strong { display: block; font-size: 28px; color: #e2136e; }
+    .stat span { font-size: 12px; color: #5c6b8a; }
+    label { display: block; font-size: 13px; margin: 8px 0 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #d8dee9; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { background: #e2136e; color: white; border: 0; padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 6px; margin-top: 8px; }
+    button.secondary { background: #5c6b8a; }
+    button.danger { background: #c41e4a; }
+    button.small { padding: 4px 10px; font-size: 12px; margin: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #edf0f7; }
+    .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge.on { background: #e8f8ef; color: #0f6b3f; }
+    .badge.off { background: #fde8ee; color: #a10f3f; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .msg { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; }
+    .msg.ok { display: block; background: #e8f8ef; color: #0f6b3f; }
+    .msg.err { display: block; background: #fde8ee; color: #a10f3f; }
+    .logout { background: transparent; color: #5c6b8a; border: 1px solid #d8dee9; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h2>⚙️ Super Admin</h2>
+    <nav class="menu">
+      <a class="active" data-section="overview" onclick="showSection('overview')">📊 Overview</a>
+      <a data-section="merchants" onclick="showSection('merchants')">🏪 Merchants</a>
+      <a data-section="create" onclick="showSection('create')">➕ Merchant যোগ</a>
+      <a data-section="orders" onclick="showSection('orders')">📦 Orders</a>
+      <a data-section="transactions" onclick="showSection('transactions')">💳 Transactions</a>
+      <a data-section="unmatched" onclick="showSection('unmatched')">⚠️ Unmatched</a>
+      <a data-section="portal" onclick="showSection('portal')">🔄 Portal Scrape</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <strong>Control Panel</strong>
+      <button class="logout" onclick="logout('admin','/admin/login.html')">Logout</button>
+    </div>
+    <div class="content">
+
+      <!-- Overview -->
+      <div id="overview" class="section active">
+        <div class="stats" id="statsGrid"></div>
+        <div class="panel">
+          <h3>দ্রুত কাজ</h3>
+          <button onclick="refreshPortal()">Portal Scrape Now</button>
+          <button class="secondary" onclick="showSection('merchants')">Merchants দেখুন</button>
+        </div>
+      </div>
+
+      <!-- Merchants -->
+      <div id="merchants" class="section">
+        <div class="panel">
+          <h3>সব Merchants</h3>
+          <button onclick="loadMerchants()">Refresh</button>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>SIM</th><th>Status</th><th>API Key</th><th>Action</th></tr></thead>
+            <tbody id="merchantRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Create -->
+      <div id="create" class="section">
+        <div class="panel">
+          <h3>নতুন Merchant যোগ করুন</h3>
+          <div class="grid">
+            <div><label>Business Name</label><input id="name" /></div>
+            <div><label>Slug</label><input id="slug" /></div>
+            <div><label>Login Email</label><input id="loginEmail" type="email" /></div>
+            <div><label>Login Password</label><input id="loginPassword" type="password" /></div>
+            <div><label>Merchant SIM</label><input id="merchantNumber" /></div>
+            <div><label>Portal Username</label><input id="portalUsername" /></div>
+            <div><label>Portal Password</label><input id="portalPassword" type="password" /></div>
+          </div>
+          <button onclick="createMerchant()">Create</button>
+          <div id="createMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- Orders -->
+      <div id="orders" class="section">
+        <div class="panel">
+          <h3>সব Orders</h3>
+          <button onclick="loadOrders()">Refresh</button>
+          <table>
+            <thead><tr><th>Invoice</th><th>Merchant</th><th>Amount</th><th>Phone</th><th>Status</th><th>TrxID</th><th>Action</th></tr></thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div id="transactions" class="section">
+        <div class="panel">
+          <h3>Portal Transactions</h3>
+          <button onclick="loadTransactions()">Refresh</button>
+          <table>
+            <thead><tr><th>TrxID</th><th>Merchant</th><th>Amount</th><th>Sender</th><th>Type</th><th>Matched</th></tr></thead>
+            <tbody id="trxRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unmatched -->
+      <div id="unmatched" class="section">
+        <div class="panel">
+          <h3>Unmatched Payments</h3>
+          <button onclick="loadUnmatched()">Refresh</button>
+          <table>
+            <thead><tr><th>TrxID</th><th>Merchant</th><th>Amount</th><th>Sender</th><th>Date</th></tr></thead>
+            <tbody id="unmatchedRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Portal -->
+      <div id="portal" class="section">
+        <div class="panel">
+          <h3>Portal Session (CAPTCHA fix)</h3>
+          <p style="color:#5c6b8a;font-size:14px">
+            Headless poller CAPTCHA pass করতে পারে না। একবার terminal-এ চালান:
+            <code>npm run portal:session</code> — browser-এ manually login করুন।
+          </p>
+          <button onclick="loadSessionStatus()">Session Status</button>
+          <pre id="sessionStatus" style="background:#f8f9fc;padding:12px;border-radius:8px;font-size:12px;margin-top:12px"></pre>
+        </div>
+        <div class="panel">
+          <h3>Manual Portal Scrape</h3>
+          <p style="color:#5c6b8a;font-size:14px">Session save করার পর scrape চালান</p>
+          <button onclick="refreshPortal()">Scrape All Merchants</button>
+          <div id="portalMsg" class="msg"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    requireAuth('admin', '/admin/login.html').then(() => {
+      loadStats();
+      loadMerchants();
+    });
+
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.menu a').forEach(a => a.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelector(`[data-section="${id}"]`)?.classList.add('active');
+      if (id === 'orders') loadOrders();
+      if (id === 'transactions') loadTransactions();
+      if (id === 'unmatched') loadUnmatched();
+      if (id === 'portal') loadSessionStatus();
+    }
+
+    async function loadSessionStatus() {
+      const res = await fetch('/api/admin/portal/session-status', { headers: authHeaders('admin') });
+      const data = await res.json();
+      const el = document.getElementById('sessionStatus');
+      if (!el) return;
+      el.textContent = data.map(m =>
+        `${m.slug}: ${m.hasSession ? '✅ session saved' : '❌ no session — run npm run portal:session'}`
+      ).join('\n') || 'No merchants';
+    }
+
+    async function manualMatch(orderId) {
+      const trxId = prompt('Portal TrxID (যেমন DFA25U37R0):');
+      if (!trxId?.trim()) return;
+      const res = await fetch(`/api/admin/orders/${orderId}/match`, {
+        method: 'POST',
+        headers: authHeaders('admin'),
+        body: JSON.stringify({ trxId: trxId.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.message || 'Match failed');
+      alert(`PAID: ${data.invoiceNumber} ← ${data.trxId}`);
+      loadOrders(); loadStats();
+    }
+
+    async function loadStats() {
+      const res = await fetch('/api/admin/stats', { headers: authHeaders('admin') });
+      const s = await res.json();
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat"><strong>${s.merchants}</strong><span>Merchants</span></div>
+        <div class="stat"><strong>${s.activeMerchants}</strong><span>Active</span></div>
+        <div class="stat"><strong>${s.orders}</strong><span>Orders</span></div>
+        <div class="stat"><strong>${s.paidOrders}</strong><span>PAID</span></div>
+        <div class="stat"><strong>${s.awaitingOrders}</strong><span>অপেক্ষমাণ</span></div>
+        <div class="stat"><strong>${s.transactions}</strong><span>Transactions</span></div>
+        <div class="stat"><strong>${s.unmatched}</strong><span>Unmatched</span></div>`;
+    }
+
+    async function loadMerchants() {
+      const tbody = document.getElementById('merchantRows');
+      const res = await fetch('/api/admin/merchants', { headers: authHeaders('admin') });
+      const data = await res.json();
+      if (!res.ok) { tbody.innerHTML = `<tr><td colspan="6">${data.message}</td></tr>`; return; }
+      tbody.innerHTML = data.map(m => `<tr>
+        <td>${m.name}</td><td>${m.email}</td><td>${m.merchantNumber}</td>
+        <td><span class="badge ${m.isActive?'on':'off'}">${m.isActive?'Active':'Disabled'}</span></td>
+        <td><code style="font-size:11px">${m.apiKey}</code></td>
+        <td><button class="small ${m.isActive?'danger':'secondary'}" onclick="toggleMerchant('${m.id}',${!m.isActive})">${m.isActive?'Disable':'Enable'}</button></td>
+      </tr>`).join('') || '<tr><td colspan="6">কোনো merchant নেই</td></tr>';
+    }
+
+    async function toggleMerchant(id, active) {
+      await fetch(`/api/admin/merchants/${id}/active`, {
+        method: 'PATCH', headers: authHeaders('admin'),
+        body: JSON.stringify({ isActive: active }),
+      });
+      loadMerchants(); loadStats();
+    }
+
+    async function createMerchant() {
+      const msg = document.getElementById('createMsg');
+      try {
+        const res = await fetch('/api/admin/merchants', {
+          method: 'POST', headers: authHeaders('admin'),
+          body: JSON.stringify({
+            name: document.getElementById('name').value.trim(),
+            slug: document.getElementById('slug').value.trim(),
+            loginEmail: document.getElementById('loginEmail').value.trim(),
+            loginPassword: document.getElementById('loginPassword').value,
+            merchantNumber: document.getElementById('merchantNumber').value.trim(),
+            portalUsername: document.getElementById('portalUsername').value.trim(),
+            portalPassword: document.getElementById('portalPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(Array.isArray(data.message) ? data.message.join(', ') : data.message);
+        msg.className = 'msg ok'; msg.textContent = `তৈরি হয়েছে: ${data.name}`;
+        loadMerchants(); loadStats();
+      } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/admin/orders', { headers: authHeaders('admin') });
+      const data = await res.json();
+      document.getElementById('orderRows').innerHTML = data.map(o => `<tr>
+        <td>${o.invoiceNumber}</td><td>${o.merchant?.name||'—'}</td>
+        <td>৳${o.amount}</td><td>${o.customerPhone}</td>
+        <td>${o.status}</td><td>${o.matchedTrxId||'—'}</td>
+        <td>${o.status==='AWAITING_PAYMENT'?`<button class="small" onclick="manualMatch('${o.id}')">Match TrxID</button>`:'—'}</td></tr>`).join('') || '<tr><td colspan="7">কোনো order নেই</td></tr>';
+    }
+
+    async function loadTransactions() {
+      const res = await fetch('/api/admin/transactions', { headers: authHeaders('admin') });
+      const data = await res.json();
+      document.getElementById('trxRows').innerHTML = data.map(t => `<tr>
+        <td>${t.trxId}</td><td>${t.merchant?.name||'—'}</td>
+        <td>৳${t.amount}</td><td>${t.senderPhone}</td>
+        <td>${t.transactionType}</td><td>${t.matchedOrderId?'✅':'—'}</td></tr>`).join('') || '<tr><td colspan="6">কোনো transaction নেই</td></tr>';
+    }
+
+    async function loadUnmatched() {
+      const res = await fetch('/api/admin/orders/unmatched', { headers: authHeaders('admin') });
+      const data = await res.json();
+      document.getElementById('unmatchedRows').innerHTML = data.map(t => `<tr>
+        <td>${t.trxId}</td><td>${t.merchant?.name||'—'}</td>
+        <td>৳${t.amount}</td><td>${t.senderPhone}</td>
+        <td>${new Date(t.occurredAt).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5">সব matched</td></tr>';
+    }
+
+    async function refreshPortal() {
+      const msg = document.getElementById('portalMsg');
+      const res = await fetch('/api/admin/portal/refresh', { method: 'POST', headers: authHeaders('admin') });
+      const data = await res.json();
+      if (msg) { msg.className = 'msg ok'; msg.textContent = `${data.merchants} merchants scraped`; }
+      else alert(`${data.merchants} merchants scraped`);
+      loadStats();
+    }
+  </script>
+</body>
+</html>

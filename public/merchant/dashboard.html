@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merchant Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; color: #1a1f36; }
+    nav { background: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+    .panel { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,.05); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { background: #f8f9fc; padding: 16px; border-radius: 10px; text-align: center; }
+    .stat strong { display: block; font-size: 28px; color: #e2136e; }
+    .key-box { background: #1a1f36; color: #a8f0c0; padding: 16px; border-radius: 8px; font-family: monospace; word-break: break-all; margin: 12px 0; }
+    pre { background: #f8f9fc; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
+    button { background: #e2136e; color: white; border: 0; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .logout { background: transparent; color: #5c6b8a; border: 1px solid #d8dee9; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #edf0f7; text-align: left; }
+    .badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge.paid { background: #e8f8ef; color: #0f6b3f; }
+    .badge.wait { background: #fff6e5; color: #9a6700; }
+  </style>
+</head>
+<body>
+  <nav>
+    <strong style="color:#e2136e" id="bizName">Merchant Dashboard</strong>
+    <button class="logout" onclick="logout('merchant','/merchant/login.html')">Logout</button>
+  </nav>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="panel" id="portalPanel" style="display:none">
+      <h2>🔄 Portal Auto-Verify (২৪/৭)</h2>
+      <p id="portalStatus" style="font-size:14px;margin:0"></p>
+      <p style="color:#5c6b8a;font-size:13px;margin-top:8px">
+        একবার terminal-এ: <code>npm run portal:session</code> — browser-এ portal login + CAPTCHA।
+        Session save হলে server ২৪ ঘণ্টা dashboard scrape করে payment confirm করবে।
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>🔑 API Key — ওয়েবসাইট Integration</h2>
+      <p style="color:#5c6b8a;font-size:14px">
+        এই key দিয়ে আপনার ওয়েবসাইট থেকে order তৈরি করুন
+        &nbsp;·&nbsp;
+        <a href="/merchant/api-guide.html" style="color:#e2136e;font-weight:600">📖 API Guide</a>
+      </p>
+      <div class="key-box" id="apiKey">লোড হচ্ছে...</div>
+      <button onclick="copyKey()">Copy API Key</button>
+      <p style="margin-top:12px;font-size:14px">
+        <strong>Merchant SIM:</strong> <span id="simNum">—</span> &nbsp;|&nbsp;
+        <strong>Header:</strong> <code>x-merchant-key</code>
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>📋 Integration Code</h2>
+      <h3 style="font-size:14px;margin:12px 0 6px">JavaScript</h3>
+      <pre id="jsCode"></pre>
+      <h3 style="font-size:14px;margin:12px 0 6px">cURL</h3>
+      <pre id="curlCode"></pre>
+      <p style="font-size:13px;color:#5c6b8a;margin-top:8px">
+        Response-এ <code>checkoutUrl</code> পাবেন — customer-কে সেখানে redirect করুন
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>📦 সাম্প্রতিক Orders</h2>
+      <table>
+        <thead><tr><th>Invoice</th><th>Amount</th><th>Phone</th><th>Status</th><th>TrxID</th></tr></thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    let dashboardData = null;
+
+    requireAuth('merchant', '/merchant/login.html').then(() => {
+      loadDashboard();
+      loadOrders();
+    });
+
+    async function loadDashboard() {
+      const res = await fetch('/api/merchant/dashboard', { headers: authHeaders('merchant') });
+      const data = await res.json();
+      if (!res.ok) return;
+      dashboardData = data;
+      document.getElementById('bizName').textContent = data.name;
+      document.getElementById('apiKey').textContent = data.apiKey;
+      document.getElementById('simNum').textContent = data.merchantNumber;
+      document.getElementById('jsCode').textContent = data.integration.exampleJs;
+      document.getElementById('curlCode').textContent = data.integration.exampleCurl;
+      const portalPanel = document.getElementById('portalPanel');
+      const portalStatus = document.getElementById('portalStatus');
+      if (data.portalSession) {
+        portalPanel.style.display = 'block';
+        portalStatus.innerHTML = data.portalSession.connected
+          ? '<span style="color:#0f6b3f;font-weight:600">✅ Portal session connected — auto verify ON</span>'
+          : '<span style="color:#a10f3f;font-weight:600">❌ Portal session নেই — payment auto confirm হবে না</span>';
+      }
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><strong>${data.stats.totalOrders}</strong>মোট Order</div>
+        <div class="stat"><strong>${data.stats.paidOrders}</strong>PAID</div>
+        <div class="stat"><strong>${data.stats.awaitingOrders}</strong>অপেক্ষমাণ</div>
+        <div class="stat"><strong>${data.stats.transactions}</strong>Transactions</div>`;
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/merchant/orders', { headers: authHeaders('merchant') });
+      const data = await res.json();
+      const tbody = document.getElementById('orderRows');
+      if (!res.ok) { tbody.innerHTML = '<tr><td colspan="5">লোড ব্যর্থ</td></tr>'; return; }
+      tbody.innerHTML = data.map(o => `<tr>
+        <td>${o.invoiceNumber}</td>
+        <td>৳${o.amount}</td>
+        <td>${o.customerPhone}</td>
+        <td><span class="badge ${o.status==='PAID'?'paid':'wait'}">${o.status}</span></td>
+        <td>${o.matchedTrxId || '—'}</td>
+      </tr>`).join('') || '<tr><td colspan="5">কোনো order নেই</td></tr>';
+    }
+
+    function copyKey() {
+      if (!dashboardData) return;
+      navigator.clipboard.writeText(dashboardData.apiKey);
+      alert('API Key copied!');
+    }
+  </script>
+</body>
+</html>

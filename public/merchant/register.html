@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merchant Sign Up</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; padding: 24px 16px; }
+    .card { max-width: 560px; margin: 0 auto; background: white; padding: 32px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+    .logo { color: #e2136e; font-weight: 800; font-size: 20px; margin-bottom: 12px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { color: #5c6b8a; font-size: 14px; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    input { width: 100%; padding: 11px; border: 1px solid #d8dee9; border-radius: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { width: 100%; margin-top: 20px; background: #e2136e; color: white; border: 0; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .err { background: #fde8ee; color: #a10f3f; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; }
+    .ok { background: #e8f8ef; color: #0f6b3f; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; }
+    a { color: #e2136e; }
+    .section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf0f7; }
+    .section h3 { font-size: 15px; margin-bottom: 8px; color: #e2136e; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">bKash Verifier</div>
+    <h1>Merchant Account খুলুন</h1>
+    <p>Merchant SIM + Portal access থাকলে নিজেই register করুন — API লাগে না</p>
+
+    <div class="section">
+      <h3>ব্যবসার তথ্য</h3>
+      <div class="grid">
+        <div><label>Business Name *</label><input id="name" placeholder="Filo Bangladesh" /></div>
+        <div><label>Slug * (ইংরেজি, unique)</label><input id="slug" placeholder="filo-bd" /></div>
+        <div><label>Login Email *</label><input id="loginEmail" type="email" /></div>
+        <div><label>Login Password *</label><input id="loginPassword" type="password" minlength="6" /></div>
+        <div><label>Merchant SIM Number *</label><input id="merchantNumber" placeholder="01339008153" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>bKash Merchant Portal Login</h3>
+      <p style="margin:0 0 12px;font-size:13px"><a href="https://merchantportal.bkash.com/login" target="_blank">merchantportal.bkash.com/login</a> — Portal Email ID ও Password</p>
+      <div class="grid">
+        <div><label>Portal Email ID *</label><input id="portalUsername" type="email" placeholder="octalagency@gmail.com" /></div>
+        <div><label>Portal Password *</label><input id="portalPassword" type="password" /></div>
+      </div>
+    </div>
+
+    <button onclick="register()">Create Account</button>
+    <div id="err" class="err"></div>
+    <div id="ok" class="ok"></div>
+
+    <p style="margin-top:20px;text-align:center;font-size:14px">
+      Account আছে? <a href="/merchant/login.html">Login</a> &nbsp;|&nbsp; <a href="/">Home</a>
+    </p>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    async function register() {
+      const err = document.getElementById('err');
+      const ok = document.getElementById('ok');
+      err.style.display = ok.style.display = 'none';
+      try {
+        const res = await fetch('/api/merchant/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('name').value.trim(),
+            slug: document.getElementById('slug').value.trim(),
+            loginEmail: document.getElementById('loginEmail').value.trim(),
+            loginPassword: document.getElementById('loginPassword').value,
+            merchantNumber: document.getElementById('merchantNumber').value.trim(),
+            portalUsername: document.getElementById('portalUsername').value.trim(),
+            portalPassword: document.getElementById('portalPassword').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(Array.isArray(data.message) ? data.message.join(', ') : data.message);
+        setToken('merchant', data.accessToken);
+        ok.textContent = 'Account তৈরি হয়েছে! Dashboard-এ যাচ্ছেন...';
+        ok.style.display = 'block';
+        setTimeout(() => location.href = '/merchant/dashboard.html', 1500);
+      } catch (e) {
+        err.textContent = e.message;
+        err.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

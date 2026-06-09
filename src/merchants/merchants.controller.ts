@@ -7,13 +7,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { AdminApiKeyGuard } from '../common/guards/admin-api-key.guard';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { AdminRoleGuard } from '../common/guards/admin-role.guard';
 import { CreateMerchantDto } from './dto/create-merchant.dto';
-import { UpdateBkashConfigDto } from './dto/update-bkash-config.dto';
+import { UpdatePortalConfigDto } from './dto/update-portal-config.dto';
 import { MerchantsService } from './merchants.service';
 
 @Controller('api/admin/merchants')
-@UseGuards(AdminApiKeyGuard)
+@UseGuards(JwtAuthGuard, AdminRoleGuard)
 export class MerchantsController {
   constructor(private readonly merchantsService: MerchantsService) {}
 
@@ -32,16 +33,16 @@ export class MerchantsController {
     return this.merchantsService.findBySlug(slug);
   }
 
-  @Patch(':id/bkash-config')
-  updateBkashConfig(
+  @Patch(':id/portal-config')
+  updatePortalConfig(
     @Param('id') id: string,
-    @Body() dto: UpdateBkashConfigDto,
+    @Body() dto: UpdatePortalConfigDto,
   ) {
-    return this.merchantsService.updateBkashConfig(id, dto);
+    return this.merchantsService.updatePortalConfig(id, dto);
   }
 
-  @Post(':id/test-connection')
-  testConnection(@Param('id') id: string) {
-    return this.merchantsService.testConnection(id);
+  @Post(':id/test-portal')
+  testPortal(@Param('id') id: string) {
+    return this.merchantsService.testPortalLogin(id);
   }
 }

@@ -34,3 +34,6 @@ coverage/
 
 # prisma
 node_modules/.prisma/
+
+# portal sessions
+storage/

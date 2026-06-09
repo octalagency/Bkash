@@ -1,7 +1,6 @@
 import {
-  IsBoolean,
+  IsEmail,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Matches,
   MinLength,
@@ -18,27 +17,24 @@ export class CreateMerchantDto {
   })
   slug!: string;
 
-  @IsOptional()
+  @IsEmail()
+  loginEmail!: string;
+
   @IsString()
-  merchantNumber?: string;
+  @MinLength(6)
+  loginPassword!: string;
+
+  @IsString()
+  @Matches(/^01[0-9]{9}$/, {
+    message: 'merchantNumber must be a valid Bangladesh mobile number',
+  })
+  merchantNumber!: string;
 
   @IsString()
   @MinLength(3)
-  username!: string;
+  portalUsername!: string;
 
   @IsString()
   @MinLength(3)
-  password!: string;
-
-  @IsString()
-  @MinLength(5)
-  appKey!: string;
-
-  @IsString()
-  @MinLength(5)
-  appSecret!: string;
-
-  @IsOptional()
-  @IsBoolean()
-  sandbox?: boolean;
+  portalPassword!: string;
 }

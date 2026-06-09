@@ -3,10 +3,11 @@ import { ConfigModule } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
-import { BkashModule } from './bkash/bkash.module';
+import { AuthModule } from './auth/auth.module';
+import { PortalModule } from './portal/portal.module';
 import { MerchantsModule } from './merchants/merchants.module';
+import { AdminModule } from './admin/admin.module';
 import { OrdersModule } from './orders/orders.module';
-import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -16,10 +17,11 @@ import { PaymentsModule } from './payments/payments.module';
       exclude: ['/api*'],
     }),
     PrismaModule,
-    BkashModule,
+    AuthModule,
+    PortalModule,
     MerchantsModule,
+    AdminModule,
     OrdersModule,
-    PaymentsModule,
   ],
 })
 export class AppModule {}

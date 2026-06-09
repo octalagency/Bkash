@@ -8,7 +8,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { MerchantApiKeyGuard } from '../common/guards/merchant-api-key.guard';
-import { PaymentsService } from '../payments/payments.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrdersService } from './orders.service';
 
@@ -18,10 +17,7 @@ type MerchantRequest = {
 
 @Controller('api/orders')
 export class OrdersController {
-  constructor(
-    private readonly ordersService: OrdersService,
-    private readonly paymentsService: PaymentsService,
-  ) {}
+  constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
   @UseGuards(MerchantApiKeyGuard)
@@ -35,6 +31,8 @@ export class OrdersController {
       invoiceNumber: order.invoiceNumber,
       amount: order.amount.toString(),
       status: order.status,
+      customerPhone: order.customerPhone,
+      expiresAt: order.expiresAt,
       checkoutUrl: `/checkout.html?orderId=${order.id}`,
     };
   }
@@ -44,8 +42,8 @@ export class OrdersController {
     return this.ordersService.getStatus(id);
   }
 
-  @Post(':id/pay')
-  async initiatePayment(@Param('id') id: string) {
-    return this.paymentsService.initiatePayment(id);
+  @Get(':id/pay-info')
+  getPayInfo(@Param('id') id: string) {
+    return this.ordersService.getPayInfo(id);
   }
 }

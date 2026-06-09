@@ -3,66 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bKash Payment Gateway Platform</title>
+  <title>bKash Portal Verifier — API ছাড়া ওয়েবসাইট পেমেন্ট</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      background: #f4f6fb;
-      color: #1a1f36;
-    }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
-    .hero {
-      background: linear-gradient(135deg, #e2136e, #ff4d8d);
-      color: white;
-      border-radius: 16px;
-      padding: 32px;
-      margin-bottom: 24px;
-    }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .card {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.06);
-    }
-    a.btn {
-      display: inline-block;
-      margin-top: 12px;
-      background: #e2136e;
-      color: white;
-      text-decoration: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-    code { background: #f0f2f8; padding: 2px 6px; border-radius: 4px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; color: #1a1f36; background: #fff; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; max-width: 1100px; margin: 0 auto; }
+    .logo { font-size: 22px; font-weight: 800; color: #e2136e; }
+    .nav-links a { margin-left: 16px; text-decoration: none; color: #1a1f36; font-weight: 600; }
+    .nav-links .btn { background: #e2136e; color: white; padding: 10px 20px; border-radius: 8px; }
+    .hero { background: linear-gradient(135deg, #e2136e 0%, #ff4d8d 100%); color: white; padding: 80px 40px; text-align: center; }
+    .hero h1 { font-size: 42px; margin-bottom: 16px; line-height: 1.2; }
+    .hero p { font-size: 18px; opacity: .95; max-width: 640px; margin: 0 auto 32px; }
+    .hero-btns a { display: inline-block; margin: 8px; padding: 14px 28px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+    .btn-white { background: white; color: #e2136e; }
+    .btn-outline { border: 2px solid white; color: white; }
+    section { max-width: 1100px; margin: 0 auto; padding: 60px 40px; }
+    h2 { font-size: 28px; margin-bottom: 32px; text-align: center; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .step { background: #f8f9fc; padding: 28px; border-radius: 16px; text-align: center; }
+    .step-num { background: #e2136e; color: white; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 12px; }
+    .features { background: #f4f6fb; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .feature { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.05); }
+    .feature h3 { color: #e2136e; margin-bottom: 8px; }
+    .cta { text-align: center; background: #1a1f36; color: white; padding: 60px 40px; }
+    .cta a { display: inline-block; margin-top: 20px; background: #e2136e; color: white; padding: 14px 32px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+    footer { text-align: center; padding: 24px; color: #5c6b8a; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hero">
-      <h1>bKash Payment Gateway Platform</h1>
-      <p>Multi-tenant SaaS — Super Admin merchant যোগ করবেন, merchant তাদের ওয়েবসাইট API key দিয়ে order তৈরি করে bKash Checkout দিয়ে পেমেন্ট নেবেন।</p>
+  <nav>
+    <div class="logo">bKash Verifier</div>
+    <div class="nav-links">
+      <a href="#how">কীভাবে কাজ করে</a>
+      <a href="/merchant/login.html">Merchant Login</a>
+      <a href="/merchant/register.html" class="btn">শুরু করুন</a>
     </div>
-    <div class="cards">
-      <div class="card">
-        <h3>Super Admin</h3>
-        <p>Merchant তৈরি, bKash credentials সেটআপ, connection test।</p>
-        <a class="btn" href="/admin.html">Admin Panel</a>
-      </div>
-      <div class="card">
-        <h3>Checkout Demo</h3>
-        <p>Order ID দিয়ে Pay with bKash টেস্ট করুন।</p>
-        <a class="btn" href="/checkout.html">Checkout</a>
-      </div>
-      <div class="card">
-        <h3>Merchant API</h3>
-        <p><code>POST /api/orders</code> with header <code>x-merchant-key</code></p>
-        <p>Response-এ <code>checkoutUrl</code> পাবেন।</p>
-      </div>
+  </nav>
+
+  <div class="hero">
+    <h1>Merchant SIM আছে,<br>API নেই?<br>ওয়েবসাইটে পেমেন্ট নিন।</h1>
+    <p>bKash Merchant Portal থেকে স্বয়ংক্রিয়ভাবে transaction verify করে আপনার ওয়েবসাইটের order PAID করুন — কোনো bKash API লাগে না।</p>
+    <div class="hero-btns">
+      <a href="/merchant/login.html" class="btn-white">Merchant Login</a>
+      <a href="#how" class="btn-outline">কীভাবে কাজ করে</a>
     </div>
   </div>
+
+  <section id="how">
+    <h2>কীভাবে কাজ করে</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">১</div>
+        <h3>Merchant যোগ করুন</h3>
+        <p>আপনার bKash Merchant SIM নম্বর ও portal login দিয়ে account তৈরি করুন</p>
+      </div>
+      <div class="step">
+        <div class="step-num">২</div>
+        <h3>API Key নিন</h3>
+        <p>Dashboard থেকে integration key ও code snippet পাবেন</p>
+      </div>
+      <div class="step">
+        <div class="step-num">৩</div>
+        <h3>ওয়েবসাইটে বসান</h3>
+        <p>Order তৈরি করুন — customer Merchant Payment করবে</p>
+      </div>
+      <div class="step">
+        <div class="step-num">৪</div>
+        <h3>Auto Verify</h3>
+        <p>Portal scrape করে amount + number মিলিয়ে PAID ✅</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>কারা ব্যবহার করবেন</h2>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>🛒 E-commerce</h3>
+        <p>অনলাইন শপে bKash Merchant Payment নিন — API integration ছাড়াই</p>
+      </div>
+      <div class="feature">
+        <h3>📦 Order-based Business</h3>
+        <p>অর্ডারকৃত পণ্যের exact amount auto-verify হয়</p>
+      </div>
+      <div class="feature">
+        <h3>🏪 Merchant SIM আছে</h3>
+        <p>merchantportal.bkash.com access থাকলেই যথেষ্ট — developer.bka.sh লাগে না</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>আজই শুরু করুন</h2>
+    <p>Login করুন, API key নিন, ৫ মিনিটে ওয়েবসাইটে integrate করুন</p>
+    <a href="/merchant/login.html">Merchant Dashboard →</a>
+  </div>
+
+  <footer>
+    bKash Portal Verifier Platform &nbsp;|&nbsp;
+    <a href="/merchant/api-guide.html" style="color:#5c6b8a">API Guide</a>
+    &nbsp;|&nbsp;
+    <a href="/admin/login.html" style="color:#5c6b8a">Admin</a>
+  </footer>
 </body>
 </html>

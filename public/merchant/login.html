@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merchant Login</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: white; width: 100%; max-width: 400px; padding: 36px; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.08); }
+    .logo { color: #e2136e; font-weight: 800; font-size: 20px; margin-bottom: 16px; }
+    h1 { font-size: 24px; margin-bottom: 8px; }
+    p { color: #5c6b8a; margin-bottom: 24px; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+    input { width: 100%; padding: 12px; border: 1px solid #d8dee9; border-radius: 8px; }
+    button { width: 100%; margin-top: 20px; background: #e2136e; color: white; border: 0; padding: 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .err { background: #fde8ee; color: #a10f3f; padding: 10px; border-radius: 8px; margin-top: 12px; display: none; }
+    a { color: #e2136e; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">bKash Verifier</div>
+    <h1>Merchant Login</h1>
+    <p>আপনার dashboard থেকে API key ও website integration setup পাবেন</p>
+    <label>Email</label>
+    <input id="email" type="email" />
+    <label>Password</label>
+    <input id="password" type="password" />
+    <button onclick="login()">Login</button>
+    <div id="err" class="err"></div>
+    <p style="margin-top:20px;text-align:center;font-size:13px">
+      Account নেই? <a href="/merchant/register.html">এখানে Sign Up করুন</a><br>
+      <a href="/">← Home</a>
+    </p>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    async function login() {
+      const err = document.getElementById('err');
+      err.style.display = 'none';
+      try {
+        const res = await fetch('/api/auth/merchant/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message?.join?.(', ') || data.message);
+        setToken('merchant', data.accessToken);
+        location.href = '/merchant/dashboard.html';
+      } catch (e) {
+        err.textContent = e.message;
+        err.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

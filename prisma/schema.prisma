@@ -11,43 +11,63 @@ model Merchant {
   id             String   @id @default(cuid())
   name           String
   slug           String   @unique
+  email          String   @unique
+  passwordHash   String
   apiKey         String   @unique @default(cuid())
-  merchantNumber String?
+  merchantNumber String
   isActive       Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  bkashConfig BkashConfig?
-  orders      Order[]
+  portalConfig PortalConfig?
+  orders       Order[]
+  transactions BkashTransaction[]
 }
 
-model BkashConfig {
-  id        String  @id @default(cuid())
-  merchantId String @unique
-  username  String
-  password  String
-  appKey    String
-  appSecret String
-  sandbox   Boolean @default(false)
-  isEnabled Boolean @default(true)
+model PortalConfig {
+  id         String  @id @default(cuid())
+  merchantId String  @unique
+  username   String
+  password   String
+  isEnabled  Boolean @default(true)
 
   merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 }
 
 model Order {
-  id                  String      @id @default(cuid())
-  merchantId          String
-  invoiceNumber       String      @unique
-  amount              Decimal
-  customerPhone       String?
-  status              String      @default("PENDING")
-  bkashPaymentId      String?
-  bkashTrxId          String?
-  paidAt              DateTime?
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
+  id            String    @id @default(cuid())
+  merchantId    String
+  invoiceNumber String    @unique
+  amount        Decimal
+  customerPhone String
+  status        String    @default("AWAITING_PAYMENT")
+  returnUrl     String?
+  matchedTrxId  String?   @unique
+  expiresAt     DateTime
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
 
   @@index([merchantId, status])
+  @@index([customerPhone, status])
+}
+
+model BkashTransaction {
+  id              String   @id @default(cuid())
+  merchantId      String
+  trxId           String
+  senderPhone     String
+  amount          Decimal
+  transactionType String
+  channel         String?
+  occurredAt      DateTime
+  matchedOrderId  String?  @unique
+  scrapedAt       DateTime @default(now())
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@unique([merchantId, trxId])
+  @@index([merchantId, matchedOrderId])
 }
