@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bKash Payment Gateway Platform</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      background: #f4f6fb;
+      color: #1a1f36;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+    .hero {
+      background: linear-gradient(135deg, #e2136e, #ff4d8d);
+      color: white;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.06);
+    }
+    a.btn {
+      display: inline-block;
+      margin-top: 12px;
+      background: #e2136e;
+      color: white;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    code { background: #f0f2f8; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>bKash Payment Gateway Platform</h1>
+      <p>Multi-tenant SaaS — Super Admin merchant যোগ করবেন, merchant তাদের ওয়েবসাইট API key দিয়ে order তৈরি করে bKash Checkout দিয়ে পেমেন্ট নেবেন।</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>Super Admin</h3>
+        <p>Merchant তৈরি, bKash credentials সেটআপ, connection test।</p>
+        <a class="btn" href="/admin.html">Admin Panel</a>
+      </div>
+      <div class="card">
+        <h3>Checkout Demo</h3>
+        <p>Order ID দিয়ে Pay with bKash টেস্ট করুন।</p>
+        <a class="btn" href="/checkout.html">Checkout</a>
+      </div>
+      <div class="card">
+        <h3>Merchant API</h3>
+        <p><code>POST /api/orders</code> with header <code>x-merchant-key</code></p>
+        <p>Response-এ <code>checkoutUrl</code> পাবেন।</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

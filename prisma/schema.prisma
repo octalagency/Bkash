@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  apiKey         String   @unique @default(cuid())
+  merchantNumber String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  bkashConfig BkashConfig?
+  orders      Order[]
+}
+
+model BkashConfig {
+  id        String  @id @default(cuid())
+  merchantId String @unique
+  username  String
+  password  String
+  appKey    String
+  appSecret String
+  sandbox   Boolean @default(false)
+  isEnabled Boolean @default(true)
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  merchantId          String
+  invoiceNumber       String      @unique
+  amount              Decimal
+  customerPhone       String?
+  status              String      @default("PENDING")
+  bkashPaymentId      String?
+  bkashTrxId          String?
+  paidAt              DateTime?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, status])
+}
